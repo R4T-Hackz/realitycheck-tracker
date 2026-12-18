@@ -1,0 +1,46 @@
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+build/
+*/build/
+captures/
+
+# Local environment & machine-specific SDK paths
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+.navigation/
+.cxx/
+.externalNativeBuild/
+
+# Preserve Gradle Wrapper files
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Compiled packages & binaries
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Signing keystores, credentials & secrets (NEVER commit)
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+signing.properties
+key.properties
+.env
+*.env
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db

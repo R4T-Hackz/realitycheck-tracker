@@ -1,0 +1,155 @@
+# RealityCheck Tracker
+
+**A calm, offline-first, zero-screenshot Android activity & Digital Wellbeing tracker built with Kotlin and Jetpack Compose.**
+
+[![Android Min SDK](https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-3DDC84?style=flat-square)](app/build.gradle.kts)
+[![Target SDK](https://img.shields.io/badge/Target%20SDK-35%20(Android%2015)-3DDC84?style=flat-square)](app/build.gradle.kts)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.20-7F52FF?style=flat-square)](build.gradle.kts)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square)](app/build.gradle.kts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text records—with **no screenshots or screen recording**—combines OS Digital Wellbeing telemetry (screen time, app launches, phone unlocks, and an optional notification counter), compares your actual day against your **self-reported estimate**, and optionally sends your 24-hour text summary to your own **Gemini API key** for an actionable productivity improvement report.
+
+---
+
+## Key Features
+
+- **Minimal, Distraction-Free Material Design 3 UI**
+  - Charcoal Dark (`#121212`) and Calm Light (`#FAFAFA`) themes with configurable Contrast Levels (`Standard`, `Medium`, `High`) and `enableEdgeToEdge()` support.
+  - Ultra-clean Home canvas featuring only a subtle `RealityCheck` header, top-right **Smart Status Dot** (green when ready, soft pulsing amber when permissions or battery optimization need attention), tabular (`tnum`) live clock, lower-center thumb-zone **`TrackerOrbHero`** with a razor-thin **24-hour progress aura ring**, and a `"So Far Today"` pill.
+  - Secondary flows (`PermissionReadinessCard`, `"So Far Today"` telemetry & controls, and stop confirmation) live in Material 3 `ModalBottomSheet`s with zero Home clutter.
+
+- **Zero-Screenshot 5-Second Activity Logging & Deduplication**
+  - `ActivityTrackerService` runs inside a `specialUse` foreground service paired with screen on/off Doze awareness and an `AlarmManager` 24-hour completion alarm.
+  - Uses `UsageStatsManager` (`ACTIVITY_RESUMED` / `MOVE_TO_FOREGROUND`) every 5 seconds and gracefully auto-pauses if Usage Access is revoked mid-session.
+  - Consecutive unchanged checks merge directly into the active SQLite row (`interval_ms`, `merged_count`) and split cleanly across local hour buckets and midnight rollovers.
+  - Optional `ActivityAccessibilityService` extracts concise, local window titles and non-password text context while redacting password inputs and user-configured **Privacy Excluded Apps**.
+
+- **Digital Wellbeing Telemetry & Optional Privacy-First Notification Counter**
+  - `DeviceUsageEventAggregator` calculates daily and session-window **total screen time**, **per-app foreground duration**, **app launches** (merging intra-app activity transitions), **phone unlocks** (`KEYGUARD_HIDDEN`), and **screen wake/sleep cycles** (`SCREEN_INTERACTIVE` / `SCREEN_NON_INTERACTIVE`).
+  - Optional `ActivityNotificationListenerService` counts daily notifications per `packageName` **only**—never reading notification titles, message bodies, extras, or sender names. UsageStats metrics work seamlessly even if Notification Access is not granted.
+
+- **Self-Estimate Comparison ("Perception vs. Reality") & Gemini AI Reports**
+  - **My Estimate** tab (with optional Blind Estimate Gate) lets you estimate minutes per category and app before seeing actual numbers.
+  - **24h Report** compiles actual vs. estimated alignment score, category deltas, hourly Tufte-style intensity strip, top app breakdowns, and OS Digital Wellbeing KPIs.
+  - Optional **Gemini API Key** integration (`GeminiReportAnalyzer`, default `gemini-2.5-flash`) analyzes the 24-hour text + Wellbeing summary and handles offline, timeout, invalid key, HTTP 429 rate limits, and malformed JSON gracefully without ever losing local logs.
+
+- **GZIP Storage, `Documents/RealityCheck/` Sync & Atomic 24h Auto-Cleanup**
+  - Reports are GZIP-compressed (`report_gzip`) in SQLite, while session exports (`jsonl`, `.json.gz`, `.md`, `.html`, `.json`, `.zip`) sync safely to shared `Documents/RealityCheck/` via `MediaStore`.
+  - **Atomic 24-Hour Auto-Cleanup**: Once a completed session's 24h report is written and verified non-empty, `TrackerRepository` purges stale raw log rows (`VACUUM`), temporary cache, and intermediate log files while preserving saved reports—backed by a periodic 24-hour `AutoCleanupJobService`.
+
+---
+
+## Permissions Summary
+
+See [PRIVACY.md](PRIVACY.md) for full details on local data handling.
+
+| Permission | Required? | Purpose |
+|---|---|---|
+| Usage Access (`PACKAGE_USAGE_STATS`) | **Required** | Resolves foreground app every 5s and computes daily screen time, launches, and phone unlocks. |
+| Unrestricted Battery Optimization | Recommended | Prevents Android Doze from suspending 24-hour background logging sessions. |
+| Notifications (`POST_NOTIFICATIONS`) | Android 13+ | Displays persistent session chronometer notification and 24h completion alert. |
+| Accessibility Service (`BIND_ACCESSIBILITY_SERVICE`) | Optional | Extracts concise local non-password window topics for higher-resolution context. |
+| Notification Access (`BIND_NOTIFICATION_LISTENER_SERVICE`) | Optional | Counts daily notification volume per package (titles & text bodies are never read). |
+| `INTERNET` | Optional (Gemini only) | Used strictly when the user supplies a Gemini API key and requests report analysis. |
+
+---
+
+## Tech Stack
+
+- **Language & Build:** Kotlin `2.0.20`, Android Gradle Plugin `8.7.2`, Gradle `8.9`, JVM `17`
+- **Android SDK:** `minSdk = 26`, `compileSdk = 35`, `targetSdk = 35`
+- **UI:** Jetpack Compose (`compose-bom:2024.10.00`), Material Design 3, `activity-compose:1.9.3`
+- **Concurrency & Persistence:** Kotlin Coroutines `1.8.1`, SQLite (`SQLiteOpenHelper`), GZIP / ZIP (`java.util.zip`), Android `MediaStore`, `JobScheduler`
+- **Networking & Serialization:** OkHttp `4.12.0`, Gson `2.11.0`
+- **Testing:** JUnit `4.13.2`, AndroidX Compose UI Test (`ui-test-junit4`), AndroidX Test (`junit:1.2.1`, `runner:1.6.2`)
+
+---
+
+## Project Structure
+
+```text
+app/src/main/java/com/tracker/realitycheck/
+├── MainActivity.kt                              # Single-activity shell, M3 edge-to-edge, tab/settings routing
+├── RealityCheckApp.kt                           # Repository, DB, preferences, and 24h JobScheduler bootstrap
+├── capture/
+│   ├── ActivityAccessibilityService.kt          # Optional privacy-filtered window topic capture
+│   ├── ActivityNotificationListenerService.kt   # Optional package-only notification counter
+│   ├── ActivityTrackerService.kt                # 5s foreground service loop, Doze/screen handling, auto-pause
+│   ├── TextContextCleaner.kt                    # Noise & password redaction, local hour slicing, JSONL serializer
+│   └── UsageStatsTracker.kt                     # UsageStatsManager queries & DeviceUsageEventAggregator
+├── data/
+│   ├── AutoCleanupJobService.kt                 # Periodic 24h JobScheduler cleanup sweep
+│   ├── PreferencesStore.kt                      # Settings, Gemini config, cleanup timestamps
+│   ├── SharedFolderExporter.kt                  # MediaStore sync to Documents/RealityCheck/
+│   ├── StorageCompressor.kt                     # Atomic GZIP & ZIP archive helpers
+│   ├── TrackerDatabaseHelper.kt                 # SQLite schema & GZIP report storage
+│   └── TrackerRepository.kt                     # Repository coordinating logs, reports, Wellbeing & atomic cleanup
+├── model/
+│   └── TrackerModels.kt                         # Sessions, log entries, Wellbeing models, reports & Formatters
+├── report/
+│   ├── GeminiReportAnalyzer.kt                  # Gemini REST client & productivity improvement prompt builder
+│   ├── ReportExporter.kt                        # Markdown, HTML dashboard & JSON formatters
+│   └── ReportGenerator.kt                       # Perception-vs-reality metrics, focus streaks & hourly summaries
+└── ui/
+    ├── TrackerViewModel.kt                      # StateFlows, debounced service control, Wellbeing refresh
+    ├── theme/Theme.kt                           # Charcoal Dark & Calm Light color tokens, ContrastLevel & tnum
+    └── screens/
+        ├── DashboardScreen.kt                   # Minimal Home orb, Smart Status Dot, Wellbeing & So Far sheets
+        ├── EstimateScreen.kt                    # Category & per-app self-estimates
+        ├── ReportScreen.kt                      # Comparison KPIs, Tufte strip, Gemini analysis & share sheet
+        ├── ActivityLogScreen.kt                 # Searchable change logs & category overrides
+        └── SettingsScreen.kt                    # Theme, Gemini key, Privacy Excluded Apps & auto-cleanup controls
+```
+
+---
+
+## Building & Running Tests
+
+### Prerequisites
+- JDK 17
+- Android SDK Platform 35 (`compileSdk = 35`) configured in `local.properties` (never committed; excluded via `.gitignore`):
+  ```properties
+  sdk.dir=/path/to/Android/Sdk
+  ```
+
+### Standard Build, Lint & Unit Tests
+```bash
+# Run Android Lint, all 26 JVM unit tests, and build Debug + Instrumentation Test APKs
+./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest
+```
+
+### Termux / Low-Memory On-Device Build
+If building directly inside Termux on Android, run with the in-process Kotlin compiler strategy:
+```bash
+./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest \
+  -Dkotlin.compiler.execution.strategy=in-process \
+  -Pkotlin.incremental=false --console=plain
+```
+
+### Install APK & Run Instrumentation Tests (via ADB)
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+# Optional: run on-device Compose UI & SQLite instrumentation tests
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w com.tracker.realitycheck.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+---
+
+## Publishing a Release on GitHub
+
+1. Automated CI runs on every push/PR via [android-ci.yml](.github/workflows/android-ci.yml).
+2. Pushing a version tag (`git tag v1.0.0 && git push origin v1.0.0`) triggers [release.yml](.github/workflows/release.yml) to build and attach APKs + `SHA256SUMS.txt` to a GitHub Release.
+   - To publish a release-signed APK instead of an unsigned/debug build, add repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+
+---
+
+## Documentation & Community
+
+- [CHANGELOG.md](CHANGELOG.md) — Release notes and version history
+- [PRIVACY.md](PRIVACY.md) — Detailed permission and local data disclosure
+- [SECURITY.md](SECURITY.md) — Security posture and vulnerability reporting
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines and PR checklist
+- [LICENSE](LICENSE) — MIT License

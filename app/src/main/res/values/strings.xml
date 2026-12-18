@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RealityCheck Tracker</string>
+    <string name="accessibility_service_label">RealityCheck Context Logger</string>
+    <string name="accessibility_service_description">Optional: reads visible window titles and concise non-password text snippets so your 24-hour JSON activity log includes what you worked on without taking screenshots.</string>
+    <string name="notification_listener_label">RealityCheck Notification Counter</string>
+</resources>
