@@ -40,9 +40,9 @@ RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text
 
 ---
 
-## Download & Installation (GitHub APK)
+## Download & Installation (Initial Release `v1.0.0` — GitHub APK)
 
-Because **RealityCheck Tracker** is distributed directly through GitHub Releases rather than the Google Play Store, **Google Play Store's Play Protect** and Android's external-app security restrictions can block or warn when you try to install the APK. Follow these steps to install it smoothly:
+Because this **initial release (`v1.0.0`)** of **RealityCheck Tracker** is distributed directly through GitHub Releases rather than the Google Play Store, **Google Play Store's Play Protect** and Android's external-app security restrictions can block or warn when you try to install the APK. Follow these steps to install it smoothly:
 
 ### Step 1: Download the APK
 1. Open the [Releases](https://github.com/R4T-Hackz/realitycheck-tracker/releases) page (latest: [v1.0.0](https://github.com/R4T-Hackz/realitycheck-tracker/releases/tag/v1.0.0)).

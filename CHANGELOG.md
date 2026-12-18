@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [1.0.0] - 2026-12-18
 
+_Initial release of RealityCheck Tracker on GitHub._
+
 ### Added
 - **Minimalist Material Design 3 UI (`DashboardScreen`, `Theme.kt`, `MainActivity`)**
   - Charcoal Dark (`#121212`) and Calm Light (`#FAFAFA`) themes with `Standard`, `Medium`, and `High` contrast levels, edge-to-edge system bar handling, and tabular figures (`tnum`) for live timers and KPIs.
