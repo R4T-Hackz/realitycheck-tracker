@@ -40,6 +40,36 @@ RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text
 
 ---
 
+## Download & Installation (GitHub APK)
+
+Because **RealityCheck Tracker** is distributed directly through GitHub Releases rather than the Google Play Store, **Google Play Store's Play Protect** and Android's external-app security restrictions can block or warn when you try to install the APK. Follow these steps to install it smoothly:
+
+### Step 1: Download the APK
+1. Open the [Releases](https://github.com/R4T-Hackz/realitycheck-tracker/releases) page (latest: [v1.0.0](https://github.com/R4T-Hackz/realitycheck-tracker/releases/tag/v1.0.0)).
+2. Under **Assets**, download **`RealityCheckTracker-v1.0.0-debug.apk`** *(and optionally check `SHA256SUMS.txt` to verify file integrity)*.
+
+### Step 2: Disable Google Play Protect in Google Play Store
+Google Play Protect actively blocks or restricts external APKs downloaded outside the Play Store:
+1. Open the **Google Play Store** app on your phone.
+2. Tap your **Profile icon** (top-right corner).
+3. Tap **Play Protect**.
+4. Tap the **Settings gear icon (⚙️)** (top-right corner).
+5. Turn **OFF** **Scan apps with Play Protect** (tap **Turn off** if prompted, and verify with your PIN/fingerprint if asked).
+   - *(Optional: also turn off **Improve harmful app detection** during installation.)*
+
+### Step 3: Install the Downloaded APK
+1. Open your phone's **Files** app → **Downloads** (or tap the downloaded file in your browser) and tap **`RealityCheckTracker-v1.0.0-debug.apk`**.
+2. If Android prompts *"Install unknown apps"*, tap **Settings** → enable **Allow from this source** for your Files app or browser → go back and tap **Install**.
+3. Once **RealityCheck Tracker** finishes installing, you may turn **Scan apps with Play Protect** back **ON** in Google Play Store whenever you prefer.
+
+### Step 4: Android 13 / 14 / 15 — Unlock Restricted Permissions (If Needed)
+On Android 13+, apps installed outside the Play Store may show greyed-out toggles for **Usage Access**, **Accessibility**, or **Notification Counter**:
+1. Go to Android **Settings → Apps → RealityCheck Tracker**.
+2. Tap the **three-dot menu (`⋮`)** in the top-right corner → tap **Allow restricted settings** (confirm with your device PIN/fingerprint).
+3. Open **RealityCheck Tracker**, tap the top-right **status dot**, and grant **Usage Access (Required)** along with optional **Unrestricted Battery**, **Accessibility Context**, and **Notification Counter**.
+
+---
+
 ## Permissions Summary
 
 See [PRIVACY.md](PRIVACY.md) for full details on local data handling.
