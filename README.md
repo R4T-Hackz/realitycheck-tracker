@@ -8,6 +8,10 @@
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square)](app/build.gradle.kts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
+<p align="center">
+  <img src="assets/banner.png" alt="RealityCheck Tracker Hero Banner" width="100%" />
+</p>
+
 RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text records—with **no screenshots or screen recording**—combines OS Digital Wellbeing telemetry (screen time, app launches, phone unlocks, and an optional notification counter), compares your actual day against your **self-reported estimate**, and optionally sends your 24-hour text summary to your own **Gemini API key** for an actionable productivity improvement report.
 
 ---
