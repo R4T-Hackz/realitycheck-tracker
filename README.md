@@ -12,6 +12,31 @@ RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text
 
 ---
 
+## Screenshots
+
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center" width="20%">Home Dashboard<br/><sub>TrackerOrbHero &amp; 24h Aura</sub></th>
+      <th align="center" width="20%">My Estimate<br/><sub>Perception vs. Reality</sub></th>
+      <th align="center" width="20%">24h Report<br/><sub>Alignment &amp; Gemini AI</sub></th>
+      <th align="center" width="20%">Activity Logs<br/><sub>5s Deduplicated Logs</sub></th>
+      <th align="center" width="20%">Settings &amp; Privacy<br/><sub>GZIP Sync &amp; API Config</sub></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" width="20%"><img src="assets/screen_dashboard.png" alt="Home Dashboard — TrackerOrbHero, 24h aura ring, and So Far Today overview" width="100%" /></td>
+      <td align="center" width="20%"><img src="assets/screen_estimate.png" alt="My Estimate — Perception vs. Reality self-estimate sliders" width="100%" /></td>
+      <td align="center" width="20%"><img src="assets/screen_report.png" alt="24h Report — Alignment score, hourly intensity strip, and Gemini AI insights" width="100%" /></td>
+      <td align="center" width="20%"><img src="assets/screen_logs.png" alt="Activity Logs — 5s deduplicated searchable background logs" width="100%" /></td>
+      <td align="center" width="20%"><img src="assets/screen_settings.png" alt="Settings and Privacy — Gemini API config, GZIP sync, and 24h auto-cleanup" width="100%" /></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
 ## Key Features
 
 - **Minimal, Distraction-Free Material Design 3 UI**
