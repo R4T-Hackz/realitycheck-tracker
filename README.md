@@ -16,6 +16,16 @@ RealityCheck is a **quantified self Android app** and calm **phone addiction tra
 
 ---
 
+## Download APK
+
+**[Download Latest APK from GitHub Releases](https://github.com/R4T-Hackz/realitycheck-tracker/releases/latest)**
+
+1. **Download APK:** Grab the latest `.apk` from [Releases](https://github.com/R4T-Hackz/realitycheck-tracker/releases/latest).
+2. **Allow Unknown Sources:** If prompted, enable **Allow from this source** (*Install unknown apps*) for your browser or Files app *(and see the detailed Play Protect steps below if Play Store blocks external APKs)*.
+3. **Install & Grant Usage Access:** Open **RealityCheck Tracker**, tap the top-right status dot, and grant **Usage Access** to begin 5-second tracking.
+
+---
+
 ## Screenshots
 
 <table align="center">
@@ -209,8 +219,9 @@ adb shell am instrument -w com.tracker.realitycheck.test/androidx.test.runner.An
 ## Publishing a Release on GitHub
 
 1. Automated CI runs on every push/PR via [android-ci.yml](.github/workflows/android-ci.yml).
-2. Pushing a version tag (`git tag v1.0.0 && git push origin v1.0.0`) triggers [release.yml](.github/workflows/release.yml) to build and attach APKs + `SHA256SUMS.txt` to a GitHub Release.
-   - To publish a release-signed APK instead of an unsigned/debug build, add repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+2. Pushing a version tag (`git tag v1.0.0 && git push origin v1.0.0`) or manually triggering **Build and Release APK** ([release-apk.yml](.github/workflows/release-apk.yml)) builds an installable APK and attaches it to a GitHub Release.
+   - If repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` are all set, CI builds and signs `RealityCheck-Tracker-<tag>-release.apk` (`assembleRelease`).
+   - Otherwise, CI automatically builds `RealityCheck-Tracker-<tag>-preview.apk` (`assembleDebug`) so Android users can install it immediately.
 
 ---
 

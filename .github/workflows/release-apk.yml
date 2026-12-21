@@ -1,0 +1,135 @@
+name: Build and Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Release version tag like v1.0.0'
+        required: true
+        default: 'v1.0.0'
+        type: string
+      release_notes:
+        description: 'Short summary of what changed'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      - name: Determine release tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.version_tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          if [ -z "$TAG" ]; then
+            echo "Error: Could not determine release tag." >&2
+            exit 1
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+
+      - name: Build installable APK (signed release or debug preview fallback)
+        id: build_apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          CUSTOM_NOTES: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-output
+
+          if [ -n "${KEYSTORE_BASE64:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ] && [ -n "${KEY_ALIAS:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
+            echo "Signing secrets configured: building signed release APK..."
+            ./gradlew assembleRelease --stacktrace
+
+            UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+            if [ ! -f "$UNSIGNED_APK" ]; then
+              echo "Error: Expected release APK not found at $UNSIGNED_APK" >&2
+              exit 1
+            fi
+
+            trap 'rm -f release.keystore' EXIT
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > release.keystore
+
+            ZIPALIGN="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
+            APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+            ALIGNED_APK="release-output/aligned-unsigned.apk"
+            FINAL_APK="release-output/RealityCheck-Tracker-${RELEASE_TAG}-release.apk"
+
+            "$ZIPALIGN" -f -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+            "$APKSIGNER" sign \
+              --ks release.keystore \
+              --ks-pass "env:KEYSTORE_PASSWORD" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "env:KEY_PASSWORD" \
+              --out "$FINAL_APK" \
+              "$ALIGNED_APK"
+            "$APKSIGNER" verify --verbose "$FINAL_APK"
+
+            rm -f release.keystore "$ALIGNED_APK" release-output/*.idsig
+            BUILD_HEADER="**Signed Release APK** — \`RealityCheck-Tracker-${RELEASE_TAG}-release.apk\`"
+          else
+            echo "Signing secrets not configured: building installable preview APK..."
+            ./gradlew assembleDebug --stacktrace
+
+            DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+            if [ ! -f "$DEBUG_APK" ]; then
+              echo "Error: Expected preview APK not found at $DEBUG_APK" >&2
+              exit 1
+            fi
+
+            FINAL_APK="release-output/RealityCheck-Tracker-${RELEASE_TAG}-preview.apk"
+            cp "$DEBUG_APK" "$FINAL_APK"
+            BUILD_HEADER="**Installable Preview Build** — \`RealityCheck-Tracker-${RELEASE_TAG}-preview.apk\` (debug-signed so you can install it directly on Android without unsigned-package errors)"
+          fi
+
+          {
+            echo "install_note<<RELEASE_NOTES_EOF"
+            echo "$BUILD_HEADER"
+            echo ""
+            if [ -n "${CUSTOM_NOTES:-}" ]; then
+              echo "$CUSTOM_NOTES"
+              echo ""
+            fi
+            echo "> **Install Tip:** Allow **\"Install unknown apps\"** for your browser or Files app on Android if prompted, then grant **Usage Access** inside the app."
+            echo "RELEASE_NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: RealityCheck Tracker ${{ env.RELEASE_TAG }}
+          body: ${{ steps.build_apk.outputs.install_note }}
+          generate_release_notes: true
+          files: |
+            release-output/*.apk
