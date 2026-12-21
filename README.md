@@ -1,6 +1,6 @@
 # RealityCheck Tracker
 
-**A calm, offline-first, zero-screenshot Android activity & Digital Wellbeing tracker built with Kotlin and Jetpack Compose.**
+**A privacy-first Android screen time tracker and Digital Wellbeing alternative built as an open-source Kotlin Jetpack Compose app.**
 
 [![Android Min SDK](https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0)-3DDC84?style=flat-square)](app/build.gradle.kts)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-35%20(Android%2015)-3DDC84?style=flat-square)](app/build.gradle.kts)
@@ -12,7 +12,7 @@
   <img src="assets/banner.png" alt="RealityCheck Tracker Hero Banner" width="100%" />
 </p>
 
-RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text records—with **no screenshots or screen recording**—combines OS Digital Wellbeing telemetry (screen time, app launches, phone unlocks, and an optional notification counter), compares your actual day against your **self-reported estimate**, and optionally sends your 24-hour text summary to your own **Gemini API key** for an actionable productivity improvement report.
+RealityCheck is a **quantified self Android app** and calm **phone addiction tracker** built with Material 3, offline-only SQLite storage (`allowBackup="false"`), and **zero screenshots tracking**. Powered by **5-second app usage tracking** via Android's `UsageStatsManager`, this lightweight **app usage tracker** deduplicates unchanged checks into JSON/text logs, compares **screen time perception vs reality** against your self-reported estimates, lets you **export usage data GZIP**-compressed (`json.gz`) alongside Markdown/HTML/JSONL/ZIP bundles, and optionally analyzes your 24-hour text summary using your own **Gemini API key**.
 
 ---
 
@@ -48,9 +48,9 @@ RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text
   - Ultra-clean Home canvas featuring only a subtle `RealityCheck` header, top-right **Smart Status Dot** (green when ready, soft pulsing amber when permissions or battery optimization need attention), tabular (`tnum`) live clock, lower-center thumb-zone **`TrackerOrbHero`** with a razor-thin **24-hour progress aura ring**, and a `"So Far Today"` pill.
   - Secondary flows (`PermissionReadinessCard`, `"So Far Today"` telemetry & controls, and stop confirmation) live in Material 3 `ModalBottomSheet`s with zero Home clutter.
 
-- **Zero-Screenshot 5-Second Activity Logging & Deduplication**
+- **5-Second App Usage Tracking with Zero Screenshots Tracking & Deduplication**
   - `ActivityTrackerService` runs inside a `specialUse` foreground service paired with screen on/off Doze awareness and an `AlarmManager` 24-hour completion alarm.
-  - Uses `UsageStatsManager` (`ACTIVITY_RESUMED` / `MOVE_TO_FOREGROUND`) every 5 seconds and gracefully auto-pauses if Usage Access is revoked mid-session.
+  - Uses `UsageStatsManager` (`ACTIVITY_RESUMED` / `MOVE_TO_FOREGROUND`) for **5-second app usage tracking** with **zero screenshots tracking**, and gracefully auto-pauses if Usage Access is revoked mid-session.
   - Consecutive unchanged checks merge directly into the active SQLite row (`interval_ms`, `merged_count`) and split cleanly across local hour buckets and midnight rollovers.
   - Optional `ActivityAccessibilityService` extracts concise, local window titles and non-password text context while redacting password inputs and user-configured **Privacy Excluded Apps**.
 
@@ -64,8 +64,17 @@ RealityCheck logs active app usage every **5 seconds** as deduplicated JSON/text
   - Optional **Gemini API Key** integration (`GeminiReportAnalyzer`, default `gemini-2.5-flash`) analyzes the 24-hour text + Wellbeing summary and handles offline, timeout, invalid key, HTTP 429 rate limits, and malformed JSON gracefully without ever losing local logs.
 
 - **GZIP Storage, `Documents/RealityCheck/` Sync & Atomic 24h Auto-Cleanup**
-  - Reports are GZIP-compressed (`report_gzip`) in SQLite, while session exports (`jsonl`, `.json.gz`, `.md`, `.html`, `.json`, `.zip`) sync safely to shared `Documents/RealityCheck/` via `MediaStore`.
+  - Reports are GZIP-compressed (`report_gzip`) in SQLite, while session exports (`jsonl`, `.json.gz`, `.md`, `.html`, `.json`, `.zip`) let you **export usage data GZIP**-compressed or human-readable directly to shared `Documents/RealityCheck/` via Android `MediaStore`.
   - **Atomic 24-Hour Auto-Cleanup**: Once a completed session's 24h report is written and verified non-empty, `TrackerRepository` purges stale raw log rows (`VACUUM`), temporary cache, and intermediate log files while preserving saved reports—backed by a periodic 24-hour `AutoCleanupJobService`.
+
+---
+
+## Who This Is For / Why Use This
+
+- **Users looking for a Digital Wellbeing alternative:** Monitor daily foreground time, app launches, and device unlocks inside a calm, ad-free, **privacy-first screen time app** with zero account walls.
+- **Anyone breaking compulsive phone habits:** Use it as an honest **phone addiction tracker** by locking your self-estimates first to measure **screen time perception vs reality**.
+- **Quantified-self & data-ownership enthusiasts:** Built as an offline-only **quantified self Android app** with **5-second app usage tracking**, **zero screenshots tracking**, and portable exports so you can **export usage data GZIP**-compressed alongside Markdown, HTML, JSONL, and ZIP archives.
+- **Android & Jetpack Compose developers:** Explore a practical **Kotlin Jetpack Compose app** demonstrating Material 3 theming, `UsageStatsManager` event aggregation, optional `AccessibilityService` password redaction, optional `NotificationListenerService` counting, and atomic SQLite cleanup under the MIT License.
 
 ---
 
